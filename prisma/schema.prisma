@@ -1,0 +1,47 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+// Get a free hosted Postgres database in seconds: `npx create-db`
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+ 
+}
+
+model User {
+  id Int @id @default(autoincrement())
+  name String
+  subscriptions Subscription[]
+  usageRecords UsageRecord[]
+}
+
+model Plan {
+  id Int @id @default(autoincrement())
+  name String
+  monthlyQuota Int
+  extraChargePErUnit Decimal @db.Decimal(10, 2)
+  subscriptions Subscription[]
+}
+
+model Subscription {
+  id Int @id @default(autoincrement())
+  user User @relation(fields: [userId], references: [id])
+  userId Int
+  plan Plan @relation(fields: [planId], references: [id])
+  planId Int
+  startDate DateTime @default(now())
+  isActive Boolean @default(true)
+}
+
+model UsageRecord {
+  id Int @id @default(autoincrement())
+  user User @relation(fields: [userId], references: [id])
+  userId Int
+  action String
+  usedUnits Int
+  createdAt DateTime @default(now())
+}
